@@ -8,13 +8,13 @@
 
 [![GitHub 공개 기여 기록을 나타낸 3D 잔디](./contributions-3d.svg)](https://github.com/Seonggyun01#js-contribution-activity-description)
 
-[![Java](https://img.shields.io/badge/Java-ED8B00?style=flat-square)](https://github.com/Seonggyun01/sw_expert_academy)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-388336?style=flat-square&logo=springboot&logoColor=white)](https://github.com/Seonggyun01/brewing-coffee/tree/main/coffee)
-[![Spring Data JPA](https://img.shields.io/badge/Spring%20Data%20JPA-346C31?style=flat-square)](https://github.com/Seonggyun01/brewing-coffee/tree/main/coffee)
-[![MySQL](https://img.shields.io/badge/MySQL-286A88?style=flat-square&logo=mysql&logoColor=white)](https://github.com/Seonggyun01/brewing-coffee/tree/main/coffee)
-[![Gradle](https://img.shields.io/badge/Gradle-02303A?style=flat-square&logo=gradle&logoColor=white)](https://github.com/Seonggyun01/brewing-coffee/tree/main/coffee)
-[![HTML / CSS / JavaScript](https://img.shields.io/badge/HTML%20%2F%20CSS%20%2F%20JavaScript-9B4D1B?style=flat-square)](https://github.com/Seonggyun01/brewing-coffee)
-[![Python / Rasa](https://img.shields.io/badge/Python%20%2F%20Rasa-5332A8?style=flat-square&logo=rasa&logoColor=white)](https://github.com/Seonggyun01/rasa_chatbot)
+<picture><img alt="Java" src="https://img.shields.io/badge/Java-ED8B00?style=flat-square"></picture>
+<picture><img alt="Spring Boot" src="https://img.shields.io/badge/Spring%20Boot-388336?style=flat-square&amp;logo=springboot&amp;logoColor=white"></picture>
+<picture><img alt="Spring Data JPA" src="https://img.shields.io/badge/Spring%20Data%20JPA-346C31?style=flat-square"></picture>
+<picture><img alt="MySQL" src="https://img.shields.io/badge/MySQL-286A88?style=flat-square&amp;logo=mysql&amp;logoColor=white"></picture>
+<picture><img alt="Gradle" src="https://img.shields.io/badge/Gradle-02303A?style=flat-square&amp;logo=gradle&amp;logoColor=white"></picture>
+<picture><img alt="HTML / CSS / JavaScript" src="https://img.shields.io/badge/HTML%20%2F%20CSS%20%2F%20JavaScript-9B4D1B?style=flat-square"></picture>
+<picture><img alt="Python" src="https://img.shields.io/badge/Python-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white"></picture>
 
 <details>
 <summary>다른 공개 프로젝트</summary>
