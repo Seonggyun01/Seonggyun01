@@ -8,6 +8,10 @@
 
 [**Java 풀이 전체 보기 →**](https://github.com/Seonggyun01/sw_expert_academy)
 
+## GitHub 3D 잔디
+
+[![GitHub 공개 기여 기록을 나타낸 3D 잔디](./contributions-3d.svg)](https://github.com/Seonggyun01#js-contribution-activity-description)
+
 <details>
 <summary>다른 공개 프로젝트</summary>
 
