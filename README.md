@@ -4,8 +4,6 @@
 
 [![solved.ac 백준 티어와 푼 문제 수](https://mazassumnida.wtf/api/v2/generate_badge?boj=ghdtjdrbs)](https://solved.ac/ko/u/ghdtjdrbs)
 
-[**Java 풀이 전체 보기 →**](https://github.com/Seonggyun01/sw_expert_academy)
-
 [![GitHub 공개 기여 기록을 나타낸 3D 잔디](./contributions-3d.svg)](https://github.com/Seonggyun01#js-contribution-activity-description)
 
 <picture><img alt="Java" src="https://img.shields.io/badge/Java-ED8B00?style=flat-square"></picture>
