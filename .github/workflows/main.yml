@@ -10,52 +10,34 @@ permissions:
   contents: write
 concurrency: contribution-garden
 jobs:
+  rainbow:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 5
+    steps:
+      - uses: yoshi389111/github-profile-3d-contrib@e235d118909be71eb7edb05482a3de4e76156df3
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          USERNAME: ${{ github.repository_owner }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: night-rainbow
+          path: profile-3d-contrib/profile-night-rainbow.svg
+          if-no-files-found: error
+          retention-days: 1
   render:
+    needs: rainbow
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-      - name: Read contribution calendar
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api graphql -f query='{ user(login:"Seonggyun01") { contributionsCollection { contributionCalendar { weeks { contributionDays { date weekday contributionCount } } } } } }' --jq '.data.user.contributionsCollection.contributionCalendar.weeks' > /tmp/weeks.json
-      - name: Draw isometric calendar
-        shell: python
-        run: |
-          import json, math, pathlib
-          weeks = json.loads(pathlib.Path('/tmp/weeks.json').read_text())
-          assert len(weeks) >= 52
-          days = [(i,d['weekday'],d['contributionCount'],d['date']) for i,week in enumerate(weeks) for d in week['contributionDays']]
-          peak = max(n for i,j,n,date in days)
-          assert peak > 0
-          import calendar
-          total = sum(n for i,j,n,date in days)
-          active = sum(n > 0 for i,j,n,date in days)
-          svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 356" role="img" aria-label="Yearly contribution calendar">',
-                 '<rect width="1000" height="356" rx="20" fill="#f5f6ff"/>',
-                 '<g font-family="system-ui,sans-serif" fill="#29294c">',
-                 f'<text x="31" y="45" font-weight="700" font-size="26">{total:,} contributions</text>',
-                 f'<text x="970" y="44" text-anchor="end" font-size="17" fill="#585686">{active} active days</text>']
-          step = 902 / len(weeks)
-          for i,j,n,date in days:
-              if date.endswith('-01') and i < len(weeks)-1:
-                  month = calendar.month_abbr[int(date[5:7])]
-                  svg.append(f'<text x="{70+step*i:.1f}" y="84" font-size="15" fill="#626589">{month}</text>')
-          for j,label in [(1,'Mon'),(3,'Wed'),(5,'Fri')]:
-              svg.append(f'<text x="56" y="{121+29*j}" text-anchor="end" font-size="14" fill="#626589">{label}</text>')
-          colors = [('#e1e5f3','#cdd3e8','#bec6e0'),('#c6bcff','#a599f0','#9286dc'),('#a18cfc','#8066ec','#6c52d4'),('#8566fa','#6243d9','#4b32b2'),('#6645e7','#4926bb','#361c94')]
-          for i,j,n,date in days:
-              ratio = math.sqrt(n/peak)
-              h = 2 if not n else 5+round(13*ratio)
-              top,face,side = colors[math.ceil(4*ratio)]
-              x,y = 70+i*step+(6-j)*1.3, 124+29*j
-              svg.append(f'<g transform="translate({x:.1f} {y-h})"><title>{date} · {n}</title><path fill="{face}" d="M0 0h11v{h}H0z"/><path fill="{side}" d="M11 0l3 -7v{h}l-3 7z"/><path fill="{top}" d="M0 0l3 -7h11l-3 7z"/></g>')
-          svg.append(f'<text x="31" y="335" font-size="15" fill="#626589">{days[0][3]} — {days[-1][3]}</text>')
-          for i,(_,c,_) in enumerate(colors):
-              svg.append(f'<rect x="{829+18*i}" y="322" width="14" height="14" rx="3" fill="{c}"/>')
-          svg.append('<g fill="#626589" font-size="15"><text x="785" y="335">Less</text><text x="925" y="335">More</text></g></g></svg>')
-          pathlib.Path('contributions-3d.svg').write_text('\n'.join(svg)+'\n')
+      - uses: actions/download-artifact@v4
+        with:
+          name: night-rainbow
+          path: profile-3d-contrib
+      - name: Check generated chart
+        run: python -c "import xml.etree.ElementTree as ET; assert ET.parse('profile-3d-contrib/profile-night-rainbow.svg').getroot().tag.endswith('svg')"
       - name: Format pinned GitHub stats
         env:
           GH_TOKEN: ${{ github.token }}
@@ -79,7 +61,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add contributions-3d.svg
+          git add profile-3d-contrib/profile-night-rainbow.svg
           git diff --cached --quiet && exit 0
           git commit -m 'Refresh 3D contribution garden'
           git push
