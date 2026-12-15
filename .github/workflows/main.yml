@@ -45,17 +45,12 @@ jobs:
               svg.append(f'<rect x="{826+18*i}" y="301" width="14" height="14" rx="3" fill="{c}"/>')
           svg.append('<g fill="#a3caba" font-size="15"><text x="785" y="313">Less</text><text x="920" y="313">More</text></g></g></svg>')
           pathlib.Path('contributions-3d.svg').write_text('\n'.join(svg)+'\n')
-      - name: Read latest public commits outside the profile
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api -X GET search/commits -f q='author:Seonggyun01 is:public -repo:Seonggyun01/Seonggyun01' -f sort=author-date -f order=desc -F per_page=100 > /tmp/history.json
-      - name: Format pinned Gists
+      - name: Format pinned GitHub stats
         env:
           GH_TOKEN: ${{ github.token }}
         shell: python
         run: |
-          import collections, datetime, json, os, pathlib, subprocess, zoneinfo
+          import json, os, pathlib, subprocess
           def api(*args):
               return json.loads(subprocess.check_output(['gh','api',*args]))
           user = 'Seonggyun01'
@@ -65,24 +60,10 @@ jobs:
           vals = [stars,commits,stats['pullRequests']['totalCount'],stats['issues']['totalCount'],stats['repositoriesContributedTo']['totalCount']]
           names = ['Total Stars:', 'Total Commits:', 'Total PRs:', 'Total Issues:', 'Contributed to:']
           totals = '\n'.join(f'{icon}    {label:<26}{v:>5}' for icon,label,v in zip('⭐➕🔀🚩📦',names,vals))
-          history = json.loads(pathlib.Path('/tmp/history.json').read_text())
-          if history['incomplete_results'] or not history['items']:
-              raise ValueError('Incomplete history')
-          times = [0]*4
-          for row in history['items']:
-              dt = datetime.datetime.fromisoformat(row['commit']['author']['date']).astimezone(zoneinfo.ZoneInfo('Asia/Seoul'))
-              times[((dt.hour-6)%24)//6] += 1
-          title = "I'm an early 🐤" if sum(times[:2]) >= sum(times[2:]) else "I'm a night 🦉"
-          lines = []
-          for label,v in zip(['🌞 Morning','🌆 Daytime','🌃 Evening','🌙 Night'],times):
-              ratio = v/sum(times)
-              k = round(17*ratio)
-              bar = '█'*k+'░'*(17-k)
-              lines.append(f'{label:<10} {v:3} commits  {bar}  {ratio:5.1%}')
-          for key,name,content in [('hours',title,'\n'.join(lines)),('stats',user+"'s GitHub Stats",totals)]:
-              pathlib.Path('/tmp/'+key+'.json').write_text(json.dumps({'description':name,'files':{key+'.txt':{'content':content}}}))
-              with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
-                  print(name+'\n\n~~~text\n'+content+'\n~~~\n',file=f)
+          payload = {'files':{'stats.txt':{'content':totals}}}
+          pathlib.Path('/tmp/stats.json').write_text(json.dumps(payload))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              print('~~~text\n'+totals+'\n~~~',file=f)
       - name: Publish only changed artwork
         run: |
           git config user.name 'github-actions[bot]'
@@ -91,3 +72,12 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m 'Refresh 3D contribution garden'
           git push
+      - name: Sync stats when Gist access is configured
+        env:
+          GH_TOKEN: ${{ secrets.GIST_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then exit 0; fi
+          endpoint=gists/7d5e0f2a916eae186d2a249e8c488b3b
+          if [ "$(gh api "$endpoint" --jq '.files["stats.txt"].content')" != "$(jq -r '.files["stats.txt"].content' /tmp/stats.json)" ]; then
+            gh api --method PATCH "$endpoint" --input /tmp/stats.json --silent
+          fi
