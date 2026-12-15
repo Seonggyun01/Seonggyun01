@@ -29,21 +29,32 @@ jobs:
           days = [(i,d['weekday'],d['contributionCount'],d['date']) for i,week in enumerate(weeks) for d in week['contributionDays']]
           peak = max(n for i,j,n,date in days)
           assert peak > 0
-          svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 332" role="img" aria-label="GitHub contributions over the last year">',
-                 '<rect width="1000" height="332" rx="20" fill="#0d191b"/>',
-                 '<g font-family="system-ui,sans-serif" fill="#edfff5">',
-                 f'<text x="32" y="42" font-size="22" font-weight="600">{sum(d[2] for d in days):,} contributions</text>',
-                 f'<text x="968" y="41" text-anchor="end" fill="#a3caba" font-size="16">{days[0][3]} — {days[-1][3]}</text>']
-          colors = ['#23383b','#146746','#16a76a','#3cdb87','#99ffb3']
-          for i,j,n,date in sorted(days, key=lambda d: 2*d[0]+10*d[1]):
-              x,y = 106+16*i-11*j, 120+2*i+10*j
+          import calendar
+          total = sum(n for i,j,n,date in days)
+          active = sum(n > 0 for i,j,n,date in days)
+          svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 356" role="img" aria-label="Yearly contribution calendar">',
+                 '<rect width="1000" height="356" rx="20" fill="#f5f6ff"/>',
+                 '<g font-family="system-ui,sans-serif" fill="#29294c">',
+                 f'<text x="31" y="45" font-weight="700" font-size="26">{total:,} contributions</text>',
+                 f'<text x="970" y="44" text-anchor="end" font-size="17" fill="#585686">{active} active days</text>']
+          step = 902 / len(weeks)
+          for i,j,n,date in days:
+              if date.endswith('-01') and i < len(weeks)-1:
+                  month = calendar.month_abbr[int(date[5:7])]
+                  svg.append(f'<text x="{70+step*i:.1f}" y="84" font-size="15" fill="#626589">{month}</text>')
+          for j,label in [(1,'Mon'),(3,'Wed'),(5,'Fri')]:
+              svg.append(f'<text x="56" y="{121+29*j}" text-anchor="end" font-size="14" fill="#626589">{label}</text>')
+          colors = [('#e1e5f3','#cdd3e8','#bec6e0'),('#c6bcff','#a599f0','#9286dc'),('#a18cfc','#8066ec','#6c52d4'),('#8566fa','#6243d9','#4b32b2'),('#6645e7','#4926bb','#361c94')]
+          for i,j,n,date in days:
               ratio = math.sqrt(n/peak)
-              h = 3 + round(67*ratio)
-              c = colors[math.ceil(4*ratio)]
-              svg.append(f'<g transform="translate({x} {y-h})" fill="{c}"><title>{date} · {n}</title><path d="M-10 9l15 2 10 -9v{h}l-10 9 -15 -2z"/><path fill="#00151c" opacity=".28" d="M-10 9l15 2v{h}l-15 -2z"/><path fill="#00151c" opacity=".53" d="M5 11l10 -9v{h}l-10 9z"/><path d="M0 0l15 2 -10 9 -15 -2z"/></g>')
-          for i,c in enumerate(colors):
-              svg.append(f'<rect x="{826+18*i}" y="301" width="14" height="14" rx="3" fill="{c}"/>')
-          svg.append('<g fill="#a3caba" font-size="15"><text x="785" y="313">Less</text><text x="920" y="313">More</text></g></g></svg>')
+              h = 2 if not n else 5+round(13*ratio)
+              top,face,side = colors[math.ceil(4*ratio)]
+              x,y = 70+i*step+(6-j)*1.3, 124+29*j
+              svg.append(f'<g transform="translate({x:.1f} {y-h})"><title>{date} · {n}</title><path fill="{face}" d="M0 0h11v{h}H0z"/><path fill="{side}" d="M11 0l3 -7v{h}l-3 7z"/><path fill="{top}" d="M0 0l3 -7h11l-3 7z"/></g>')
+          svg.append(f'<text x="31" y="335" font-size="15" fill="#626589">{days[0][3]} — {days[-1][3]}</text>')
+          for i,(_,c,_) in enumerate(colors):
+              svg.append(f'<rect x="{829+18*i}" y="322" width="14" height="14" rx="3" fill="{c}"/>')
+          svg.append('<g fill="#626589" font-size="15"><text x="785" y="335">Less</text><text x="925" y="335">More</text></g></g></svg>')
           pathlib.Path('contributions-3d.svg').write_text('\n'.join(svg)+'\n')
       - name: Format pinned GitHub stats
         env:
