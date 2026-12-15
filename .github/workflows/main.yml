@@ -50,48 +50,44 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api -X GET search/commits -f q='author:Seonggyun01 is:public -repo:Seonggyun01/Seonggyun01' -f sort=author-date -f order=desc -F per_page=100 > /tmp/history.json
-      - name: Render commit statistics in Seoul time
+      - name: Format pinned Gists
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: python
         run: |
-          import json, pathlib, collections, datetime, html, zoneinfo
-          data = json.loads(pathlib.Path('/tmp/history.json').read_text())
-          if data['incomplete_results'] or not data['items']:
-              raise ValueError('Incomplete commit search')
-          repos = collections.Counter()
+          import collections, datetime, json, os, pathlib, subprocess, zoneinfo
+          def api(*args):
+              return json.loads(subprocess.check_output(['gh','api',*args]))
+          user = 'Seonggyun01'
+          stats = api('graphql','-f','query={user(login:"Seonggyun01"){repositories(first:100,ownerAffiliations:OWNER,privacy:PUBLIC,isFork:false){nodes{stargazerCount}} pullRequests{totalCount} issues{totalCount} repositoriesContributedTo(first:1,includeUserRepositories:false){totalCount}}}')['data']['user']
+          stars = sum(r['stargazerCount'] for r in stats['repositories']['nodes'])
+          commits = api('-X','GET','search/commits','-f','q=author:'+user+' is:public','-F','per_page=1')['total_count']
+          vals = [stars,commits,stats['pullRequests']['totalCount'],stats['issues']['totalCount'],stats['repositoriesContributedTo']['totalCount']]
+          names = ['Total Stars:', 'Total Commits:', 'Total PRs:', 'Total Issues:', 'Contributed to:']
+          totals = '\n'.join(f'{icon}    {label:<26}{v:>5}' for icon,label,v in zip('⭐➕🔀🚩📦',names,vals))
+          history = json.loads(pathlib.Path('/tmp/history.json').read_text())
+          if history['incomplete_results'] or not history['items']:
+              raise ValueError('Incomplete history')
           times = [0]*4
-          days = set()
-          for row in data['items']:
+          for row in history['items']:
               dt = datetime.datetime.fromisoformat(row['commit']['author']['date']).astimezone(zoneinfo.ZoneInfo('Asia/Seoul'))
               times[((dt.hour-6)%24)//6] += 1
-              days.add(dt.date())
-              repos[row['repository']['name']] += 1
-          n = sum(times)
-          labels = ['아침','오후','저녁','심야']
-          peak = ' · '.join(k for k,v in zip(labels,times) if v == max(times))
-          top,count = repos.most_common(1)[0]
-          out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 250" role="img" aria-label="Public commits in KST">',
-                 '<rect width="1000" height="250" rx="20" fill="#0d191b"/>',
-                 '<g font-family="system-ui,sans-serif" fill="#eefbf6" font-size="19">',
-                 f'<text x="34" y="44" font-weight="bold">최근 공개 커밋 {n}개</text>',
-                 f'<text x="34" y="94" font-size="30" font-weight="bold">{len(days)}일 · 저장소 {len(repos)}개</text>',
-                 f'<text x="34" y="139" fill="#82efb0">{html.escape(top[:25])} · {count}개</text>',
-                 f'<text x="34" y="183" fill="#adc6bf" font-size="16">{min(days)} — {max(days)}</text>',
-                 '<text x="34" y="218" fill="#adc6bf" font-size="15">프로필 저장소 제외 · 커밋 작성 시각 기준</text>',
-                 '<path stroke="#29423f" d="M410 28v194"/>',
-                 f'<text x="450" y="44" font-weight="bold">{peak}에 가장 활발해요</text>',
-                 '<text x="961" y="44" text-anchor="end" fill="#adc6bf" font-size="16">KST</text>']
-          for i,(label,v) in enumerate(zip(labels,times)):
-              y = 88+i*43
-              a = (6+i*6)%24
-              color = '#91ffbc' if v == max(times) else '#23b77e'
-              out.append(f'<text x="450" y="{y}">{label}</text><text x="504" y="{y}" fill="#adc6bf" font-size="16">{a:02}–{(a+6)%24:02}시</text><rect x="592" y="{y-14}" width="282" height="14" rx="7" fill="#243c39"/><rect x="592" y="{y-14}" width="{282*v/n}" height="14" rx="7" fill="{color}"/><text text-anchor="end" x="961" y="{y}">{v/n:.0%}</text>')
-          out.append('</g></svg>')
-          pathlib.Path('commit-stats.svg').write_text('\n'.join(out)+'\n')
+          title = "I'm an early 🐤" if sum(times[:2]) >= sum(times[2:]) else "I'm a night 🦉"
+          lines = []
+          for label,v in zip(['🌞 Morning','🌆 Daytime','🌃 Evening','🌙 Night'],times):
+              ratio = v/sum(times)
+              k = round(17*ratio)
+              bar = '█'*k+'░'*(17-k)
+              lines.append(f'{label:<10} {v:3} commits  {bar}  {ratio:5.1%}')
+          for key,name,content in [('hours',title,'\n'.join(lines)),('stats',user+"'s GitHub Stats",totals)]:
+              pathlib.Path('/tmp/'+key+'.json').write_text(json.dumps({'description':name,'files':{key+'.txt':{'content':content}}}))
+              with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+                  print(name+'\n\n~~~text\n'+content+'\n~~~\n',file=f)
       - name: Publish only changed artwork
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add contributions-3d.svg commit-stats.svg
+          git add contributions-3d.svg
           git diff --cached --quiet && exit 0
           git commit -m 'Refresh 3D contribution garden'
           git push
