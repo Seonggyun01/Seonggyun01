@@ -6,8 +6,6 @@
 
 [![GitHub 공개 기여 기록을 나타낸 3D 잔디](./contributions-3d.svg?v=2)](https://github.com/Seonggyun01#js-contribution-activity-description)
 
-![최근 공개 커밋 활동과 한국 시간대별 분포](./commit-stats.svg)
-
 ### 🛠️ Tech Stack
 
 | Category | Technologies |
@@ -17,7 +15,6 @@
 | **Backend** | <picture><img alt="Spring Boot" src="https://img.shields.io/badge/Spring%20Boot-3E7927?style=for-the-badge&amp;logo=springboot&amp;logoColor=white"></picture> <picture><img alt="Spring Data JPA" src="https://img.shields.io/badge/Spring%20Data%20JPA-3E7927?style=for-the-badge&amp;logo=spring&amp;logoColor=white"></picture> |
 | **Database** | <picture><img alt="MySQL" src="https://img.shields.io/badge/MySQL-286A88?style=for-the-badge&amp;logo=mysql&amp;logoColor=white"></picture> <picture><img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&amp;logo=postgresql&amp;logoColor=white"></picture> <picture><img alt="H2" src="https://img.shields.io/badge/H2-254B82?style=for-the-badge"></picture> |
 | **Build Tools** | <picture><img alt="Gradle" src="https://img.shields.io/badge/Gradle-02303A?style=for-the-badge&amp;logo=gradle&amp;logoColor=white"></picture> |
-| **Tools & CI** | ![IntelliJ IDEA](https://img.shields.io/badge/IntelliJ_IDEA-292C38?style=for-the-badge&logo=intellijidea&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white) |
 
 <details>
 <summary>다른 공개 프로젝트</summary>
