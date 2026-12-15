@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 250" role="img" aria-label="Public commits in KST">
+<rect width="1000" height="250" rx="20" fill="#0d191b"/>
+<g font-family="system-ui,sans-serif" fill="#eefbf6" font-size="19">
+<text x="34" y="44" font-weight="bold">최근 공개 커밋 100개</text>
+<text x="34" y="94" font-size="30" font-weight="bold">23일 · 저장소 3개</text>
+<text x="34" y="139" fill="#82efb0">brewing-coffee · 39개</text>
+<text x="34" y="183" fill="#adc6bf" font-size="16">2026-04-30 — 2026-12-15</text>
+<text x="34" y="218" fill="#adc6bf" font-size="15">프로필 저장소 제외 · 커밋 작성 시각 기준</text>
+<path stroke="#29423f" d="M410 28v194"/>
+<text x="450" y="44" font-weight="bold">오후에 가장 활발해요</text>
+<text x="961" y="44" text-anchor="end" fill="#adc6bf" font-size="16">KST</text>
+<text x="450" y="88">아침</text><text x="504" y="88" fill="#adc6bf" font-size="16">06–12시</text><rect x="592" y="74" width="282" height="14" rx="7" fill="#243c39"/><rect x="592" y="74" width="53.58" height="14" rx="7" fill="#23b77e"/><text text-anchor="end" x="961" y="88">19%</text>
+<text x="450" y="131">오후</text><text x="504" y="131" fill="#adc6bf" font-size="16">12–18시</text><rect x="592" y="117" width="282" height="14" rx="7" fill="#243c39"/><rect x="592" y="117" width="141.0" height="14" rx="7" fill="#91ffbc"/><text text-anchor="end" x="961" y="131">50%</text>
+<text x="450" y="174">저녁</text><text x="504" y="174" fill="#adc6bf" font-size="16">18–00시</text><rect x="592" y="160" width="282" height="14" rx="7" fill="#243c39"/><rect x="592" y="160" width="67.68" height="14" rx="7" fill="#23b77e"/><text text-anchor="end" x="961" y="174">24%</text>
+<text x="450" y="217">심야</text><text x="504" y="217" fill="#adc6bf" font-size="16">00–06시</text><rect x="592" y="203" width="282" height="14" rx="7" fill="#243c39"/><rect x="592" y="203" width="19.74" height="14" rx="7" fill="#23b77e"/><text text-anchor="end" x="961" y="217">7%</text>
+</g></svg>
