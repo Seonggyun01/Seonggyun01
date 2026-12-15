@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Read contribution calendar
         env:
           GH_TOKEN: ${{ github.token }}
@@ -45,11 +45,53 @@ jobs:
               svg.append(f'<rect x="{826+18*i}" y="301" width="14" height="14" rx="3" fill="{c}"/>')
           svg.append('<g fill="#a3caba" font-size="15"><text x="785" y="313">Less</text><text x="920" y="313">More</text></g></g></svg>')
           pathlib.Path('contributions-3d.svg').write_text('\n'.join(svg)+'\n')
+      - name: Read latest public commits outside the profile
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X GET search/commits -f q='author:Seonggyun01 is:public -repo:Seonggyun01/Seonggyun01' -f sort=author-date -f order=desc -F per_page=100 > /tmp/history.json
+      - name: Render commit statistics in Seoul time
+        shell: python
+        run: |
+          import json, pathlib, collections, datetime, html, zoneinfo
+          data = json.loads(pathlib.Path('/tmp/history.json').read_text())
+          if data['incomplete_results'] or not data['items']:
+              raise ValueError('Incomplete commit search')
+          repos = collections.Counter()
+          times = [0]*4
+          days = set()
+          for row in data['items']:
+              dt = datetime.datetime.fromisoformat(row['commit']['author']['date']).astimezone(zoneinfo.ZoneInfo('Asia/Seoul'))
+              times[((dt.hour-6)%24)//6] += 1
+              days.add(dt.date())
+              repos[row['repository']['name']] += 1
+          n = sum(times)
+          labels = ['아침','오후','저녁','심야']
+          peak = ' · '.join(k for k,v in zip(labels,times) if v == max(times))
+          top,count = repos.most_common(1)[0]
+          out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 250" role="img" aria-label="Public commits in KST">',
+                 '<rect width="1000" height="250" rx="20" fill="#0d191b"/>',
+                 '<g font-family="system-ui,sans-serif" fill="#eefbf6" font-size="19">',
+                 f'<text x="34" y="44" font-weight="bold">최근 공개 커밋 {n}개</text>',
+                 f'<text x="34" y="94" font-size="30" font-weight="bold">{len(days)}일 · 저장소 {len(repos)}개</text>',
+                 f'<text x="34" y="139" fill="#82efb0">{html.escape(top[:25])} · {count}개</text>',
+                 f'<text x="34" y="183" fill="#adc6bf" font-size="16">{min(days)} — {max(days)}</text>',
+                 '<text x="34" y="218" fill="#adc6bf" font-size="15">프로필 저장소 제외 · 커밋 작성 시각 기준</text>',
+                 '<path stroke="#29423f" d="M410 28v194"/>',
+                 f'<text x="450" y="44" font-weight="bold">{peak}에 가장 활발해요</text>',
+                 '<text x="961" y="44" text-anchor="end" fill="#adc6bf" font-size="16">KST</text>']
+          for i,(label,v) in enumerate(zip(labels,times)):
+              y = 88+i*43
+              a = (6+i*6)%24
+              color = '#91ffbc' if v == max(times) else '#23b77e'
+              out.append(f'<text x="450" y="{y}">{label}</text><text x="504" y="{y}" fill="#adc6bf" font-size="16">{a:02}–{(a+6)%24:02}시</text><rect x="592" y="{y-14}" width="282" height="14" rx="7" fill="#243c39"/><rect x="592" y="{y-14}" width="{282*v/n}" height="14" rx="7" fill="{color}"/><text text-anchor="end" x="961" y="{y}">{v/n:.0%}</text>')
+          out.append('</g></svg>')
+          pathlib.Path('commit-stats.svg').write_text('\n'.join(out)+'\n')
       - name: Publish only changed artwork
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add contributions-3d.svg
+          git add contributions-3d.svg commit-stats.svg
           git diff --cached --quiet && exit 0
           git commit -m 'Refresh 3D contribution garden'
           git push
