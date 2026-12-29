@@ -24,6 +24,16 @@ jobs:
           import datetime, json, pathlib, re, subprocess, urllib.parse
           repo = 'Seonggyun01/sw_expert_academy'
           data = json.loads(subprocess.check_output(['gh','api','repos/'+repo+'/commits/main']))
+          # Keep workflow-only commits out of the latest solution card.
+          for _ in range(20):
+              if any(not x['filename'].startswith('.github/') for x in data['files']):
+                  break
+              if not data['parents']:
+                  raise SystemExit(0)
+              parent = data['parents'][0]['sha']
+              data = json.loads(subprocess.check_output(['gh','api',f'repos/{repo}/commits/{parent}']))
+          else:
+              raise SystemExit(0)
           sha = data['sha']
           assert re.fullmatch('[0-9a-f]{40}', sha)
           def safe(s):
