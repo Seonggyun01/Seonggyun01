@@ -26,23 +26,37 @@ jobs:
           data = json.loads(subprocess.check_output(['gh','api','repos/'+repo+'/commits/main']))
           sha = data['sha']
           assert re.fullmatch('[0-9a-f]{40}', sha)
-          base = 'https://github.com/'+repo
           def safe(s):
               return ''.join(c if c.isalnum() or c in ' .,:-/·' else f'&#{ord(c)};' for c in s)
           title = data['commit']['message'].splitlines()[0]
           stamp = datetime.datetime.fromisoformat(data['commit']['committer']['date']).astimezone(datetime.timezone(datetime.timedelta(hours=9)))
-          files = [f['filename'] for f in data['files'] if f['status'] != 'removed' and not f['filename'].lower().endswith('.md')]
-          title = re.sub(r'^\[.*?\] Title: (.*?), Time: (.*?), Memory: (.*?) -BaekjoonHub$',r'\1 · \2 · \3',title)
-          link = f'{base}/commit/{sha}'
-          code = ''
-          if files:
-              file = urllib.parse.quote(files[0],safe='/')
-              code = f' · [코드 보기]({base}/blob/{sha}/{file})'
-              num = re.search(r'/(\d+)[.．]',files[0])
-              if num and 'BaekjoonHub' in data['commit']['message']:
-                  title = num[1]+' · '+title
+          paths = [x['filename'] for x in data['files'] if x['status'] != 'removed']
+          problem = next((p for p in paths if re.search(r'/\d+[.．]',p)), '')
+          num = re.search(r'/(\d+)[.．]',problem)
+          platform = problem.split('/')[0]
+          link = ''
+          if num:
+              number = num[1]
+              if platform == '백준':
+                  link = 'https://www.acmicpc.net/problem/'+number
+              elif platform == '프로그래머스':
+                  link = 'https://school.programmers.co.kr/learn/courses/30/lessons/'+number
+              elif platform == 'SWEA':
+                  path = urllib.parse.quote(problem.rsplit('/',1)[0]+'/README.md')
+                  result = subprocess.run(['gh','api',f'repos/{repo}/contents/{path}?ref={sha}','-H','Accept: application/vnd.github.raw+json'],capture_output=True,text=True)
+                  found = re.search(r'https://(?:www\.)?swexpertacademy\.com/main/[^)\s<>]+',result.stdout)
+                  if found:
+                      link = found[0]
+          parsed = re.match(r'^\[.*?\] Title: (.*?), Time: ([\d.,]+ ms), Memory: ([\d.,]+ KB)',title)
+          metrics = ''
+          if parsed:
+              title = parsed[1]
+              metrics = f'⏱️ 시간 `{parsed[2]}`　 ·　💾 메모리 `{parsed[3]}`　 ·　'
+          heading = '🧩 최근 풀이' if num else '📝 최근 커밋'
+          label = f'{platform} {number}번 · {safe(title)}' if num else safe(title)
+          headline = f'[{label}]({link})' if link else label
           start,end = '<!-- latest-sw -->','<!-- /latest-sw -->'
-          section = f'{start}\n### 최근 커밋 · [sw_expert_academy]({base})\n\n**[{safe(title)}]({link})**  \n{stamp:%Y-%m-%d %H:%M} KST{code} · [변경 내역]({link})\n{end}'
+          section = f'{start}\n### {heading}\n\n> **{headline}**\n>\n> {metrics}🗓️ {stamp:%Y.%m.%d %H:%M} KST\n{end}'
           readme = pathlib.Path('README.md')
           text = readme.read_text()
           if start in text:
