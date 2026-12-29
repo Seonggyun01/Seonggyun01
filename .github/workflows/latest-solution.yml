@@ -1,0 +1,62 @@
+name: Latest solution on Overview
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['3D contribution garden']
+    branches: [main]
+    types: [completed]
+permissions:
+  contents: write
+concurrency: latest-solution
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Show latest sw_expert_academy commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import datetime, json, pathlib, re, subprocess, urllib.parse
+          repo = 'Seonggyun01/sw_expert_academy'
+          data = json.loads(subprocess.check_output(['gh','api','repos/'+repo+'/commits/main']))
+          sha = data['sha']
+          assert re.fullmatch('[0-9a-f]{40}', sha)
+          base = 'https://github.com/'+repo
+          def safe(s):
+              return ''.join(c if c.isalnum() or c in ' .,:-/·' else f'&#{ord(c)};' for c in s)
+          title = data['commit']['message'].splitlines()[0]
+          stamp = datetime.datetime.fromisoformat(data['commit']['committer']['date']).astimezone(datetime.timezone(datetime.timedelta(hours=9)))
+          files = [f['filename'] for f in data['files'] if f['status'] != 'removed' and not f['filename'].lower().endswith('.md')]
+          title = re.sub(r'^\[.*?\] Title: (.*?), Time: (.*?), Memory: (.*?) -BaekjoonHub$',r'\1 · \2 · \3',title)
+          link = f'{base}/commit/{sha}'
+          code = ''
+          if files:
+              file = urllib.parse.quote(files[0],safe='/')
+              code = f' · [코드 보기]({base}/blob/{sha}/{file})'
+              num = re.search(r'/(\d+)[.．]',files[0])
+              if num and 'BaekjoonHub' in data['commit']['message']:
+                  title = num[1]+' · '+title
+          start,end = '<!-- latest-sw -->','<!-- /latest-sw -->'
+          section = f'{start}\n### 최근 커밋 · [sw_expert_academy]({base})\n\n**[{safe(title)}]({link})**  \n{stamp:%Y-%m-%d %H:%M} KST{code} · [변경 내역]({link})\n{end}'
+          readme = pathlib.Path('README.md')
+          text = readme.read_text()
+          if start in text:
+              assert text.count(start)==text.count(end)==1
+              text = text.split(start)[0]+section+text.split(end)[1]
+          else:
+              anchor = '[![solved.ac'
+              assert text.count(anchor)==1
+              text = text.replace(anchor,section+'\n\n'+anchor)
+          readme.write_text(text)
+      - name: Publish README only when changed
+        run: |
+          git diff --quiet -- README.md && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update latest solution' -- README.md
+          git push origin HEAD:main
