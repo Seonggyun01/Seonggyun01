@@ -12,7 +12,7 @@
 
 [![solved.ac 백준 티어와 푼 문제 수](https://mazassumnida.wtf/api/v2/generate_badge?boj=ghdtjdrbs)](https://solved.ac/ko/u/ghdtjdrbs)
 
-[![GitHub 공개 기여 기록을 나타낸 3D 잔디](./profile-3d-contrib/profile-night-rainbow.svg?v=d0e597ff9b33d860)](https://github.com/Seonggyun01#js-contribution-activity-description)
+[![GitHub 공개 기여 기록을 나타낸 3D 잔디](./profile-3d-contrib/profile-night-rainbow.svg?v=812fc28a24b1c77e)](https://github.com/Seonggyun01#js-contribution-activity-description)
 
 ### 🛠️ Tech Stack
 
