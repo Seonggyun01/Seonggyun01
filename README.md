@@ -5,9 +5,9 @@
 <!-- latest-sw -->
 ### 🧩 최근 풀이
 
-> **[백준 11050번 · 이항 계수 1](https://www.acmicpc.net/problem/11050)**
+> **[백준 28702번 · FizzBuzz](https://www.acmicpc.net/problem/28702)**
 >
-> ⏱️ 시간 `100 ms`　 ·　💾 메모리 `14596 KB`　 ·　🗓️ 2026.12.29 23:33 KST
+> ⏱️ 시간 `100 ms`　 ·　💾 메모리 `14528 KB`　 ·　🗓️ 2027.01.01 22:40 KST
 <!-- /latest-sw -->
 
 [![solved.ac 백준 티어와 푼 문제 수](https://mazassumnida.wtf/api/v2/generate_badge?boj=ghdtjdrbs)](https://solved.ac/ko/u/ghdtjdrbs)
